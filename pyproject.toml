@@ -18,7 +18,7 @@ dependencies = [
     # Strands (e.g. no wheel for one of its deps under --no-build) fall back to the
     # empty 0.0.1 placeholder release, which installs fine and fails on import.
     "strands-agents>=1.45",
-    "strands-agents-tools>=0.8",
+    "strands-agents-tools>=0.8,<0.9",
     "pydantic>=2",
     "reportlab",
     # xhtml2pdf 0.2.14 imports ShowBoundaryValue from reportlab.platypus.frames,
