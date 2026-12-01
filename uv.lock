@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -3124,7 +3124,7 @@ requires-dist = [
     { name = "seed-data", extras = ["all"], marker = "extra == 'dev'" },
     { name = "seed-data", extras = ["augment", "structured"], marker = "extra == 'all'" },
     { name = "strands-agents", specifier = ">=1.45" },
-    { name = "strands-agents-tools", specifier = ">=0.8" },
+    { name = "strands-agents-tools", specifier = ">=0.8,<0.9" },
     { name = "weasyprint", specifier = ">=70.0" },
     { name = "xhtml2pdf", specifier = ">=0.2.17" },
 ]
