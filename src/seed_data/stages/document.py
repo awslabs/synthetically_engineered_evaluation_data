@@ -18,7 +18,9 @@ from strands import Agent
 from strands.agent.conversation_manager import SlidingWindowConversationManager
 from strands.agent.conversation_manager.null_conversation_manager import NullConversationManager
 from strands.multiagent import GraphBuilder
-from strands_tools import file_write, shell, editor
+# strands-agents-tools 0.9 removed file_write/editor/shell (the package is now
+# archived); the SDK vends replacements under strands.vended_tools (>=1.63).
+from strands.vended_tools import edit, read, shell, write
 
 from seed_data import prompts
 from seed_data.model_registry import MODELS
@@ -67,7 +69,7 @@ def build_generator(ctx: StageContext) -> Agent:
             with open(cheatsheet) as f:
                 system_prompt += f"\n\nReportLab Reference:\n{f.read()}"
 
-    tools = [file_write, editor, read_json_file, random_roll]
+    tools = [write, read, edit, read_json_file, random_roll]
     if is_html:
         # Bind the renderer backend into this generator's own render tool — no
         # global env var, so concurrent workers with different renderers are safe.
@@ -159,11 +161,11 @@ def build_critic(ctx: StageContext) -> FunctionNode:
         if not accepted_:
             if is_html:
                 rerun = (f"Fix the issues above in the existing HTML at {ctx.script_path}. "
-                         f"Use editor to make targeted changes, then call "
+                         f"Use edit to make targeted changes, then call "
                          f'render_html_to_pdf(html_path="{ctx.script_path}", pdf_path="{ctx.output_path}")')
             else:
                 rerun = (f"Fix the issues above in the existing script at {ctx.script_path}. "
-                         f"Use editor to make targeted changes, then re-run: "
+                         f"Use edit to make targeted changes, then re-run: "
                          f'shell(command="python {ctx.script_path}")')
             feedback = f"{result['text']}\n\n{rerun}"
 
