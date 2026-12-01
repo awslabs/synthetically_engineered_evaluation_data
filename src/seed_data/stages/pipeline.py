@@ -89,7 +89,9 @@ def build_context(
         schema_dict=schema, steering=steering, sample_pdfs=sample_pdfs, extra=extra,
         output_path=os.path.join(pdfs_dir, f"{doc_id}.pdf"),
         data_json_path=os.path.join(data_dir, f"{doc_id}.json"),
-        script_path=os.path.join(scripts_dir, f"{doc_id}{script_ext}"),
+        # The vended write/read/edit tools reject relative paths, so hand the
+        # doc agent an absolute one even when output_dir is relative.
+        script_path=os.path.abspath(os.path.join(scripts_dir, f"{doc_id}{script_ext}")),
         models=models or ModelConfig(),
         threshold=threshold, renderer=renderer, critic_samples=critic_samples,
         output_dir=output_dir, session=session,

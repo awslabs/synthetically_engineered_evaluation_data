@@ -14,14 +14,11 @@ import os
 
 import pytest
 
-# The document pipeline drives strands_tools' `file_write` / `editor`, which
-# prompt for interactive confirmation before touching the filesystem. Under
-# pytest there is no tty, so prompt_toolkit cannot attach to stdin and the
-# prompt dies with `OSError: [Errno 22] Invalid argument` — the doc agent then
-# retries until the 600s node timeout and every document test fails. Setting
-# this is the documented way to run the pipeline non-interactively (see
-# GETTING_STARTED.md "About BYPASS_TOOL_CONSENT"); the equivalent flag is
-# already required for the CLI examples in the docs.
+# The document pipeline now drives the SDK's vended `write` / `read` / `edit`
+# tools (strands.vended_tools), which do not prompt for interactive consent, so
+# this flag is no longer needed for the doc agent to run under pytest. It is kept
+# because the docs still tell users to set it (GETTING_STARTED.md "About
+# BYPASS_TOOL_CONSENT") and it is harmless; drop it together with those docs.
 #
 # Set at import time, before any test constructs an Agent, and only when the
 # caller has not made an explicit choice.
