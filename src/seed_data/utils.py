@@ -84,6 +84,13 @@ def make_model(model_key: str, thinking_budget: int = 0, role: str = "",
     """
     import warnings
 
+    # `seed-data demo`: a scripted, offline model. Checked first so no boto3
+    # session is resolved and Bedrock is never contacted on the demo path. The
+    # key is honoured only while a demo run is active (demo_model raises otherwise).
+    if model_key == "demo":
+        from seed_data.demo import demo_model
+        return demo_model(role)
+
     entry = MODELS.get(model_key)
     if entry:
         model_id = entry["model_id"]

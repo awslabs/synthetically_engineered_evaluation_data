@@ -38,6 +38,21 @@ seed-data --schema-dir fcc-invoice --output ./output
 `--schema-dir` accepts a **bundled schema name** (like `fcc-invoice`) or a **path**
 to a schema directory, so the command above works with or without the clone step.
 
+### Try it without AWS
+
+```bash
+pip install seed-data
+seed-data demo --output ./demo-output
+```
+
+`seed-data demo` runs the real document pipeline (data agent, JSON-Schema data
+critic, doc render loop, PDF renderer) on the bundled `invoice` schema with a
+scripted model instead of Bedrock, so it needs no credentials and makes no network
+calls. It writes `pdfs/demo-invoice.pdf`, its ground-truth label
+`data/demo-invoice.json`, `structured/invoice_line_items.csv` and a `README-DEMO.txt`.
+The content is fixed sample data, not model output, and every file says so. From
+Python: `from seed_data import run_demo; run_demo("./demo-output")`.
+
 Browse the schema library on GitHub:
 [awslabs/…/schemas](https://github.com/awslabs/synthetically_engineered_evaluation_data/tree/main/src/seed_data/schemas).
 See the [full Quickstart](https://github.com/awslabs/synthetically_engineered_evaluation_data/blob/main/docs/docs/Getting-Started/quick-start.md) for batches, augmentation, and model selection.
