@@ -21,6 +21,7 @@ __all__ = [
     "InferredSchema",
     "MODELS",
     "token_meter",
+    "run_demo",
 ]
 
 
@@ -48,4 +49,7 @@ def __getattr__(name):
     if name == "token_meter":
         from seed_data.metering import token_meter
         return token_meter
+    if name == "run_demo":
+        from seed_data.demo import run_demo
+        return run_demo
     raise AttributeError(f"module 'seed_data' has no attribute {name!r}")

@@ -18,6 +18,38 @@ DEFAULT_AUG_MODEL = "gpt-oss"
 DEFAULT_BATCH_MODEL = "nova2-lite"
 
 
+def _demo(argv):
+    """Handle the `demo` subcommand: an offline run that needs no AWS."""
+    from seed_data.demo import DEMO_LABEL, run_demo
+    parser = argparse.ArgumentParser(
+        prog="seed-data demo",
+        description=(
+            "Run the real document pipeline on the bundled invoice schema with a "
+            "scripted model: no AWS credentials, no network. Writes a PDF, its "
+            "ground-truth JSON label, a CSV and a README, all labelled as demo output."
+        ),
+    )
+    parser.add_argument("--output", default="./demo-output",
+                        help="Output directory (default: ./demo-output)")
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args(argv)
+
+    r = run_demo(args.output, verbose=not args.quiet)
+    print(f"\n{'=' * 60}")
+    if r.success:
+        print(f"PDF:     {r.pdf_path}")
+        print(f"Data:    {r.data_json_path}")
+        print(f"CSV:     {r.csv_path}")
+        print(f"Verdict: {r.verdict} (scripted critic)")
+    else:
+        print(f"FAILED: {r.error}")
+    print(f"\n{DEMO_LABEL}. See {r.readme_path}.")
+    print("For real generation: configure AWS credentials, then "
+          "`seed-data --schema-dir invoice`.")
+    if not r.success:
+        sys.exit(1)
+
+
 def _clone_schema_library(argv):
     """Handle the `clone-schema-library` subcommand."""
     from seed_data.utils import clone_schema_library, SCHEMA_LIBRARY_URL
@@ -641,6 +673,7 @@ def _plan_and_generate(argv):
 # Subcommand name -> handler. Kept as a table so `--help` can list them and
 # dispatch stays a single lookup.
 SUBCOMMANDS = {
+    "demo": _demo,
     "clone-schema-library": _clone_schema_library,
     "packet": _packet,
     "infer-schema": _infer_schema,
@@ -688,6 +721,7 @@ def main():
         description="AI-powered synthetic data generation — documents and structured data",
         epilog=(
             "subcommands:\n"
+            "  demo                  offline sample run, no AWS needed (PDF + label + CSV)\n"
             "  plan                  any input -> a unified schema JSON to review\n"
             "  generate-structured   schema -> CSV/Parquet/Excel/JSON\n"
             "  generate-documents    schema -> PDFs (InferredSchema JSON or schema dir)\n"
