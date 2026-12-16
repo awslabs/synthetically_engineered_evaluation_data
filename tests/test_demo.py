@@ -104,6 +104,20 @@ def test_other_model_keys_unchanged(monkeypatch):
     assert kw["model_id"] == utils.MODELS["sonnet"]["model_id"]
 
 
+def test_demo_without_structured_extra_skips_that_part(tmp_path, no_aws, monkeypatch):
+    import seed_data.common.deps as deps
+    monkeypatch.setattr(deps, "structured_available", lambda: False)
+
+    r = run_demo(str(tmp_path / "out"), verbose=False)
+    assert r.success, r.error              # the document demo alone still succeeds
+    assert r.structured is None and "[structured]" in r.structured_skipped
+    with open(r.readme_path) as f:
+        assert "Structured demo skipped" in f.read()
+
+    only = run_demo(str(tmp_path / "only"), verbose=False, only="structured")
+    assert not only.success and "[structured]" in only.error
+
+
 def test_demo_cli_smoke(tmp_path, no_aws, monkeypatch, capsys):
     from seed_data.__main__ import main
     out = tmp_path / "cli-out"
