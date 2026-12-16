@@ -18,6 +18,49 @@ DEFAULT_AUG_MODEL = "gpt-oss"
 DEFAULT_BATCH_MODEL = "nova2-lite"
 
 
+def _demo(argv):
+    """Handle the `demo` subcommand: an offline run that needs no AWS."""
+    from seed_data.demo import DEMO_LABEL, DEMO_PARTS, run_demo
+    parser = argparse.ArgumentParser(
+        prog="seed-data demo",
+        description=(
+            "Run SEED's real pipelines with a scripted model: no AWS credentials, "
+            "no network. The document demo renders the bundled invoice schema to a "
+            "PDF with its ground-truth JSON label; the structured demo generates a "
+            "CSV table from the bundled w2 schema (needs the [structured] extra). "
+            "Every output is labelled as demo output."
+        ),
+    )
+    parser.add_argument("--output", default="./demo-output",
+                        help="Output directory (default: ./demo-output)")
+    parser.add_argument("--only", choices=DEMO_PARTS, default=None,
+                        help="Run one demo only (default: both)")
+    parser.add_argument("--quiet", action="store_true")
+    args = parser.parse_args(argv)
+
+    r = run_demo(args.output, verbose=not args.quiet, only=args.only)
+    print(f"\n{'=' * 60}")
+    if r.pdf_path:
+        print(f"PDF:     {r.pdf_path}")
+        print(f"Data:    {r.data_json_path}")
+        print(f"CSV:     {r.csv_path}")
+        print(f"Verdict: {r.verdict} (scripted critic)")
+    s = r.structured
+    if s is not None and s.success:
+        print(f"Table:   {s.csv_path} ({s.row_count} rows, schema {s.schema_name})")
+        scores = ", ".join(f"{k} {v:.2f}" for k, v in s.evaluation.items())
+        print(f"Quality: {scores} (real evaluator)")
+    elif r.structured_skipped:
+        print(f"Structured demo skipped: {r.structured_skipped}")
+    if not r.success:
+        print(f"FAILED: {r.error}")
+    print(f"\n{DEMO_LABEL}. See {r.readme_path}.")
+    print("For real generation: configure AWS credentials, then "
+          "`seed-data --schema-dir invoice` or `seed-data generate-structured w2`.")
+    if not r.success:
+        sys.exit(1)
+
+
 def _clone_schema_library(argv):
     """Handle the `clone-schema-library` subcommand."""
     from seed_data.utils import clone_schema_library, SCHEMA_LIBRARY_URL
@@ -641,6 +684,7 @@ def _plan_and_generate(argv):
 # Subcommand name -> handler. Kept as a table so `--help` can list them and
 # dispatch stays a single lookup.
 SUBCOMMANDS = {
+    "demo": _demo,
     "clone-schema-library": _clone_schema_library,
     "packet": _packet,
     "infer-schema": _infer_schema,
@@ -688,6 +732,7 @@ def main():
         description="AI-powered synthetic data generation — documents and structured data",
         epilog=(
             "subcommands:\n"
+            "  demo                  offline sample runs, no AWS needed (PDF + label, CSV table)\n"
             "  plan                  any input -> a unified schema JSON to review\n"
             "  generate-structured   schema -> CSV/Parquet/Excel/JSON\n"
             "  generate-documents    schema -> PDFs (InferredSchema JSON or schema dir)\n"
